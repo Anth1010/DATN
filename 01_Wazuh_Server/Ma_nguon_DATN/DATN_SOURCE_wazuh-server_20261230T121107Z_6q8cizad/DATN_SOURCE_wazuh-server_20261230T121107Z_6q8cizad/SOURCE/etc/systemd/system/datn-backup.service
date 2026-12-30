@@ -1,0 +1,14 @@
+[Unit]
+Description=DATN Automatic Backup Processor
+After=local-fs.target
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+ExecStart=/usr/bin/flock -n /run/datn-backup.lock /usr/bin/python3 /opt/datn/backup/backup_processor.py
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/datn-backup /run

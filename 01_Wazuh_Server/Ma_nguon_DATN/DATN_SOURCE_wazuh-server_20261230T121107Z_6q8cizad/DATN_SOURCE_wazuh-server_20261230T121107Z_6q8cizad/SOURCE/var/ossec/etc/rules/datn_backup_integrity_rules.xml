@@ -1,0 +1,27 @@
+<group name="datn_backup_integrity,">
+
+  <rule id="100430" level="3">
+    <decoded_as>json</decoded_as>
+    <field name="component">^datn_backup_integrity$</field>
+    <field name="result">^PASS$</field>
+    <description>DATN: Backup integrity verification passed</description>
+    <group>datn_backup_integrity_pass,</group>
+  </rule>
+
+  <rule id="100431" level="12">
+    <decoded_as>json</decoded_as>
+    <field name="component">^datn_backup_integrity$</field>
+    <field name="result">^FAIL$</field>
+    <description>DATN: Backup integrity verification failed - possible tampering</description>
+    <group>datn_backup_integrity_failed,</group>
+  </rule>
+
+  <rule id="100432" level="10">
+    <decoded_as>json</decoded_as>
+    <field name="component">^datn_backup_integrity$</field>
+    <field name="result">^ERROR$</field>
+    <description>DATN: Backup integrity verification error</description>
+    <group>datn_backup_integrity_error,</group>
+  </rule>
+
+</group>

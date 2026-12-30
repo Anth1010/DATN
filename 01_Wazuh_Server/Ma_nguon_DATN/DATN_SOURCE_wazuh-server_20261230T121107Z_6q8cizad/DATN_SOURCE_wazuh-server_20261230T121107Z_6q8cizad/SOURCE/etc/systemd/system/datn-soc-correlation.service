@@ -1,0 +1,18 @@
+[Unit]
+Description=DATN SOC automatic incident correlation
+After=wazuh-manager.service
+ConditionPathExists=/var/lib/datn-soc-correlation/activated-at-utc.txt
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+UMask=0077
+WorkingDirectory=/opt/datn/soc-correlation
+ExecStart=/usr/bin/python3 -I -B /opt/datn/soc-correlation/datn-soc-correlator-v4.py --run
+TimeoutStartSec=90s
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/ossec/datn-incidents/auto
+ProtectHome=yes
+PrivateTmp=yes

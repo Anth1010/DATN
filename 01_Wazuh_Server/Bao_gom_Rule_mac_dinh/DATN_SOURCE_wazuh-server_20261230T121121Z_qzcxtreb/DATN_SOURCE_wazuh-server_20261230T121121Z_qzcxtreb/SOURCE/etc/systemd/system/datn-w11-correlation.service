@@ -1,0 +1,24 @@
+[Unit]
+Description=DATN Windows W11 three-source correlation (bounded batch)
+After=wazuh-manager.service
+ConditionPathExists=/var/ossec/logs/archives/archives.json
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+UMask=0077
+WorkingDirectory=/opt/datn/w11-correlation
+ExecStart=/usr/bin/python3 /opt/datn/w11-correlation/correlator_worker_v1.py
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+TimeoutStartSec=180
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/datn-w11-correlation /var/log/datn-w11-correlation
+
+[Install]
+WantedBy=multi-user.target

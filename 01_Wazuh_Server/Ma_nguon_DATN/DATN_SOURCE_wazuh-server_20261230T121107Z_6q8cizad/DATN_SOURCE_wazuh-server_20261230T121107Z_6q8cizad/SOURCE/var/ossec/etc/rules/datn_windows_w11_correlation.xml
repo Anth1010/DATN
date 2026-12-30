@@ -1,0 +1,12 @@
+<group name="datn_windows_w11,">
+  <rule id="100650" level="11">
+    <decoded_as>json</decoded_as>
+    <field name="datn_w11_schema" type="pcre2">^v1$</field>
+    <field name="datn_w11_event" type="pcre2">^CORRELATED$</field>
+    <field name="datn_w11_sources" type="pcre2">^SECURITY4688_SYSMON1_SYSMON13$</field>
+    <field name="datn_w11_agent" type="pcre2">^001$</field>
+    <field name="datn_w11_guid" type="pcre2">^\{[0-9a-fA-F-]{36}\}$</field>
+    <description>DATN W11: validated Security 4688 + Sysmon 1 + Registry 13 correlation</description>
+    <group>datn_w11,windows,correlation,persistence,</group>
+  </rule>
+</group>

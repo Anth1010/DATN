@@ -1,0 +1,34 @@
+﻿C:\Users\Thuy\AppData\Local\DATN
+C:\Users\Thuy\AppData\Local\DATN-P16-Forward-PROD-001-d1b78bc479a04581b601bf2dafd04f92
+C:\Users\Thuy\AppData\Local\DATN-P16-Forward-TEST-001-72079211fa024e43865b5a94d1659b5a
+C:\Users\Thuy\AppData\Local\DATN-P16-Production-Enrollment-20261204
+C:\Users\Thuy\AppData\Local\DATN-P16-S03B-3e0e64354e0947629b8b9346dc3fa031
+C:\Users\Thuy\AppData\Local\DATN-P16-Supplemental-c85fca2fced44185805dcf64336b4ebe
+C:\Users\Thuy\AppData\Local\DATN-P18-Correction-7daa4ea85b0b4726b6bcfce5a3ae4ca8
+C:\Users\Thuy\AppData\Local\DATN-P18-Correction-fa9699d6279b40a4b9793524a76c3990
+C:\Users\Thuy\Downloads\datn-privacy-view.py
+C:\Users\Thuy\Downloads\datn-winssh-evidence-collector.py
+C:\Users\Thuy\Downloads\datn_ai_health_mailer_v1.py
+C:\Users\Thuy\Downloads\datn_ai_health_mailer_v1_verified_85377f.py
+C:\Users\Thuy\Downloads\datn_evidence_demo.py
+C:\Users\Thuy\Downloads\DATN_FWD09F_Signer_V2.ps1
+C:\Users\Thuy\Downloads\DATN_P07_S06_D2_R2.sh
+C:\Users\Thuy\Downloads\DATN_P07_S06_D2_RETEST.sh
+C:\Users\Thuy\Downloads\DATN_P07_S06_D3.sh
+C:\Users\Thuy\Downloads\DATN_P14_R02_H_R10.sh
+C:\Users\Thuy\Downloads\DATN_P14_R02_H_R6.sh
+C:\Users\Thuy\Downloads\DATN_P14_R02_H_R6_R1.sh
+C:\Users\Thuy\Downloads\DATN_P14_R02_H_R8.sh
+C:\Users\Thuy\Downloads\DATN_P14_R02_H_R9.sh
+C:\Users\Thuy\Downloads\DATN_P15_S05_RETENTION_STAGING.sh
+C:\Users\Thuy\Downloads\DATN_P15_S07_B_DEDUP_STAGING.sh
+C:\Users\Thuy\Downloads\DATN_P15_S07_B_R1_DEDUP_STAGING.sh
+C:\Users\Thuy\Downloads\datn_soc_ai_input_builder_v1.py
+C:\Users\Thuy\Downloads\datn_soc_gemini_health_bridge_v1.py
+C:\Users\Thuy\Downloads\DATN_SOC_Health_Collector_V1.py
+C:\Users\Thuy\Downloads\DATN_T39_25_cutover_v5_v6_guarded.sh
+C:\Program Files (x86)\ossec-agent\ossec.conf
+C:\Program Files\ossec-agent\ossec.conf
+C:\Program Files\Wazuh Agent\ossec.conf
+C:\Users\Thuy\Documents\DATN-Evidence-Anchors\datn-hidden-launcher.vbs
+C:\Users\Thuy\AppData\Local\DATN\ForwardEnrollment-D7\cycle-hidden.vbs

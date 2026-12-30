@@ -1,0 +1,14 @@
+*.zip
+*.rar
+*.7z
+*.log
+*.key
+*.pem
+*.pfx
+*.p12
+.env
+.env.*
+__pycache__/
+*.pyc
+id_rsa
+id_ed25519

@@ -1,0 +1,40 @@
+<Sysmon schemaversion="4.91">
+  <HashAlgorithms>sha256</HashAlgorithms>
+  <CheckRevocation />
+  <EventFiltering>
+    <RuleGroup name="DATN Process Monitoring" groupRelation="or">
+      <ProcessCreate onmatch="exclude" />
+    </RuleGroup>
+    <RuleGroup name="DATN Network Monitoring" groupRelation="or">
+      <NetworkConnect onmatch="exclude" />
+    </RuleGroup>
+    <RuleGroup name="DATN File Monitoring" groupRelation="or">
+      <FileCreate onmatch="exclude" />
+    </RuleGroup>
+    <RuleGroup name="DATN Registry Monitoring" groupRelation="or">
+      <RegistryEvent onmatch="exclude">
+        <Rule name="DATN Existing Wbem Filter" groupRelation="and">
+          <TargetObject condition="is">HKLM\SOFTWARE\Microsoft\Wbem\Tracing</TargetObject>
+        </Rule>
+        <Rule name="DATN Noise LocalState" groupRelation="and">
+          <Image condition="is">C:\WINDOWS\system32\backgroundTaskHost.exe</Image>
+          <TargetObject condition="is">\REGISTRY\A\{7fb6dbed-0249-3f86-0099-2e03ef6b4beb}\LocalState</TargetObject>
+          <EventType condition="is">CreateKey</EventType>
+        </Rule>
+        <Rule name="DATN Noise ProductOptions" groupRelation="and">
+          <Image condition="is">C:\WINDOWS\system32\backgroundTaskHost.exe</Image>
+          <TargetObject condition="is">HKLM\System\CurrentControlSet\Control\ProductOptions</TargetObject>
+          <EventType condition="is">CreateKey</EventType>
+        </Rule>
+        <Rule name="DATN Noise Hvsi" groupRelation="and">
+          <Image condition="is">C:\WINDOWS\system32\backgroundTaskHost.exe</Image>
+          <TargetObject condition="is">HKLM\System\CurrentControlSet\Control\Hvsi</TargetObject>
+          <EventType condition="is">CreateKey</EventType>
+        </Rule>
+      </RegistryEvent>
+    </RuleGroup>
+    <RuleGroup name="DATN DNS Monitoring" groupRelation="or">
+      <DnsQuery onmatch="exclude" />
+    </RuleGroup>
+  </EventFiltering>
+</Sysmon>

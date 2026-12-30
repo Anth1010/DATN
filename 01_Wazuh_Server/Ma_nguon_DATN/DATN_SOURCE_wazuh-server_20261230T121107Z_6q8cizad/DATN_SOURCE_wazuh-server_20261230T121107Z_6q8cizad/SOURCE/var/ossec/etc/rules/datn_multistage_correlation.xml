@@ -1,0 +1,18 @@
+<group name="datn_soc,multistage,correlation,">
+  <rule id="100730" level="11">
+    <decoded_as>json</decoded_as>
+    <field name="datn_soc_schema" type="pcre2">^v1$</field>
+    <field name="datn_soc_event" type="pcre2">^CORRELATED$</field>
+    <field name="datn_soc_record_type" type="pcre2">^(?:LIVE_CORRELATED|HISTORICAL_BACKFILL)$</field>
+    <field name="datn_soc_incident_id" type="pcre2">^DATN_AUTO_[0-9]{8}T[0-9]{6}Z_[0-9a-f]{16}$</field>
+    <field name="datn_soc_agent" type="pcre2">^002$</field>
+    <field name="datn_soc_source_ip" type="pcre2">^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])$</field>
+    <field name="datn_soc_scan_rule" type="pcre2">^100201$</field>
+    <field name="datn_soc_ssh_rule" type="pcre2">^100300$</field>
+    <field name="datn_soc_delta_seconds" type="pcre2">^(?:0(?:\.[0-9]+)?|[1-9][0-9]?(?:\.[0-9]+)?|1[0-7][0-9](?:\.[0-9]+)?|180(?:\.0+)?)$</field>
+    <field name="datn_soc_window_seconds" type="pcre2">^180$</field>
+    <field name="datn_soc_evidence_count" type="pcre2">^2$</field>
+    <field name="datn_soc_incident_sha256" type="pcre2">^[0-9a-f]{64}$</field>
+    <description>DATN SOC: Multi-stage Port Scan then SSH brute-force incident $(datn_soc_incident_id)</description>
+  </rule>
+</group>

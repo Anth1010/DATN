@@ -1,0 +1,18 @@
+[Unit]
+Description=DATN SOC automatic multi-stage alert publisher
+Requires=wazuh-manager.service
+After=wazuh-manager.service
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+WorkingDirectory=/opt/datn/soc-correlation
+ExecStart=/usr/bin/python3 -I -B /opt/datn/soc-correlation/datn-soc-alert-publisher-v5.py --run
+TimeoutStartSec=120
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/var/ossec/logs/datn-multistage-correlation.jsonl

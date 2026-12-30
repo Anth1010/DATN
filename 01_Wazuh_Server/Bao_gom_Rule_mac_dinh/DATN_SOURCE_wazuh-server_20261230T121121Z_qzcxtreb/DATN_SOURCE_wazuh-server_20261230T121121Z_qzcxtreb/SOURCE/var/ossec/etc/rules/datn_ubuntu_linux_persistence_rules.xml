@@ -1,0 +1,19 @@
+<group name="datn,ubuntu,linux_persistence,">
+  <rule id="100720" level="7">
+    <if_sid>80790,92600</if_sid>
+    <match>type=CREATE</match>
+    <field name="audit.key" type="pcre2">^audit-wazuh-w$</field>
+    <field name="audit.file.name" type="pcre2">^/etc/cron\.d/[^/]+$</field>
+    <description>DATN Ubuntu: Cron configuration file created: $(audit.file.name)</description>
+    <group>datn_ubuntu_cron_monitor,</group>
+  </rule>
+
+  <rule id="100721" level="7">
+    <if_sid>80790,92600</if_sid>
+    <match>type=CREATE</match>
+    <field name="audit.key" type="pcre2">^audit-wazuh-w$</field>
+    <field name="audit.file.name" type="pcre2">^/etc/systemd/system/.+</field>
+    <description>DATN Ubuntu: Systemd configuration file created: $(audit.file.name)</description>
+    <group>datn_ubuntu_systemd_monitor,</group>
+  </rule>
+</group>

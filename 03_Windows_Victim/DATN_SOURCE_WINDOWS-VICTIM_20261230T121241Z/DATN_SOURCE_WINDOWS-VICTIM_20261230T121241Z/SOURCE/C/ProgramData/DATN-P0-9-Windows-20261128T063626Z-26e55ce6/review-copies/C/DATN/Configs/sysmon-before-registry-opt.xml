@@ -1,0 +1,23 @@
+<Sysmon schemaversion="4.91">
+  <HashAlgorithms>sha256</HashAlgorithms>
+  <CheckRevocation />
+  <EventFiltering>
+    <RuleGroup name="DATN Process Monitoring" groupRelation="or">
+      <ProcessCreate onmatch="exclude" />
+    </RuleGroup>
+    <RuleGroup name="DATN Network Monitoring" groupRelation="or">
+      <NetworkConnect onmatch="exclude" />
+    </RuleGroup>
+    <RuleGroup name="DATN File Monitoring" groupRelation="or">
+      <FileCreate onmatch="exclude" />
+    </RuleGroup>
+    <RuleGroup name="DATN Registry Monitoring" groupRelation="or">
+      <RegistryEvent onmatch="exclude">
+        <TargetObject condition="is">HKLM\SOFTWARE\Microsoft\Wbem\Tracing</TargetObject>
+      </RegistryEvent>
+    </RuleGroup>
+    <RuleGroup name="DATN DNS Monitoring" groupRelation="or">
+      <DnsQuery onmatch="exclude" />
+    </RuleGroup>
+  </EventFiltering>
+</Sysmon>

@@ -1,0 +1,6 @@
+﻿"TaskName","TaskPath","State","Executable","Intervals"
+"DATN-ClamAV-AutoScan-v2","\","Ready","C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe","PT2M"
+"DATN-D2-02C-V5C-Restore-V4","\","Ready","C:\Windows\Sysmon64.exe",""
+"DATN-FreshClam-Recovery-v3","\","Ready","C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe",";PT5M"
+"DATN-FreshClam-Update-12h-v3","\","Ready","C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe",";"
+"DATN-Privacy-AutoBackup","\","Ready","C:\WINDOWS\System32\wscript.exe","PT1M"

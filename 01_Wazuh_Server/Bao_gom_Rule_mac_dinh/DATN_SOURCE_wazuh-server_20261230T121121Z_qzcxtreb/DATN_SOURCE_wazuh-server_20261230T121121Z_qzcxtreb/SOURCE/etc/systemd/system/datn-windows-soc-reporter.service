@@ -1,0 +1,15 @@
+[Unit]
+Description=DATN Windows SOC Evidence Reporter
+After=datn-windows-malware-correlation.service
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+UMask=0077
+ExecStart=/usr/bin/python3 -B /opt/datn/windows-malware/datn_windows_soc_reporter_v1.py --run-once
+TimeoutStartSec=180
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/datn-windows-malware

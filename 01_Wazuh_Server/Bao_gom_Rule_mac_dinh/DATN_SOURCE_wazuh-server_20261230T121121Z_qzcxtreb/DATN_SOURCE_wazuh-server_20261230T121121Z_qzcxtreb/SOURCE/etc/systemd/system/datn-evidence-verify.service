@@ -1,0 +1,14 @@
+[Unit]
+Description=DATN Evidence Integrity Verification
+After=local-fs.target
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+ExecStart=/usr/bin/python3 /opt/datn/datn-evidence-verifier.py
+WorkingDirectory=/opt/datn
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

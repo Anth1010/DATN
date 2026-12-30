@@ -1,0 +1,29 @@
+<group name="datn_evidence_integrity,">
+
+  <rule id="100410" level="12">
+    <if_sid>550</if_sid>
+    <match>/var/ossec/datn-evidence/</match>
+    <description>DATN: Evidence file modified - integrity warning</description>
+    <group>datn_evidence_modified,</group>
+  </rule>
+
+  <rule id="100411" level="12">
+    <if_sid>553</if_sid>
+    <match>/var/ossec/datn-evidence/</match>
+    <description>DATN: Evidence file deleted - integrity warning</description>
+    <group>datn_evidence_deleted,</group>
+  </rule>
+
+
+    <rule id="100412" level="12">
+    <decoded_as>json</decoded_as>
+    <location type="pcre2">^/var/log/datn\-evidence/verification\-events\.jsonl$</location>
+    <field name="case_id" type="pcre2">^KB13_</field>
+    <field name="datn_evidence_event" type="pcre2">^verification_transition$</field>
+    <field name="datn_evidence_alert_class" type="pcre2">^INTEGRITY_FAILURE$</field>
+    <field name="result" type="pcre2">^FAIL$</field>
+    <description>DATN: Evidence integrity verification failed - possible tampering</description>
+    <group>datn_evidence_verification_failed,</group>
+  </rule>
+
+</group>

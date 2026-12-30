@@ -1,0 +1,570 @@
+#!/usr/bin/env python3
+"""DATN V4 hardened transaction journal library."""
+
+import importlib.util
+import os
+import stat
+import secrets
+from pathlib import Path
+
+BASE = Path("/opt/datn/backup")
+JOURNAL_MODULE = BASE / "backup_transaction_journal_v4.py"
+LOCK_MODULE = BASE / "backup_transaction_lock_v4_hardened_candidate2.py"
+
+JOURNAL_DIR = Path("/var/lib/datn-backup/v4-journal")
+LOCK_DIR = Path("/var/lib/datn-backup/v4-replay-state")
+
+
+def load_trusted_module(name, path):
+    path = Path(path)
+
+    if path.is_symlink() or not path.is_file():
+        raise ValueError("UNSAFE_MODULE_PATH")
+
+    info = path.lstat()
+
+    if (
+        not stat.S_ISREG(info.st_mode)
+        or info.st_uid != 0
+        or info.st_gid != 0
+        or stat.S_IMODE(info.st_mode) != 0o600
+    ):
+        raise ValueError("UNTRUSTED_MODULE")
+
+    spec = importlib.util.spec_from_file_location(name, path)
+
+    if spec is None or spec.loader is None:
+        raise ValueError("MODULE_LOAD_FAILED")
+
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def validate_lock_directory(directory):
+    path = Path(directory)
+    info = path.lstat()
+
+    if (
+        not stat.S_ISDIR(info.st_mode)
+        or info.st_uid != 0
+        or info.st_gid != 0
+        or stat.S_IMODE(info.st_mode) != 0o700
+    ):
+        raise ValueError("INVALID_LOCK_DIRECTORY")
+
+    return path
+
+
+def read_journal_locked(
+    replay_id, key,
+    directory=JOURNAL_DIR,
+    lock_directory=LOCK_DIR
+):
+    lock_directory = validate_lock_directory(lock_directory)
+
+    lock = load_trusted_module(
+        "datn_v4_hardened_read_lock",
+        LOCK_MODULE
+    )
+    journal = load_trusted_module(
+        "datn_v4_hardened_read_base",
+        JOURNAL_MODULE
+    )
+
+    with lock.transaction_lock(replay_id, lock_directory):
+        return journal.read_journal(
+            replay_id, key, directory
+        )
+
+
+def write_new_journal_locked(
+    record, key,
+    directory=JOURNAL_DIR,
+    lock_directory=LOCK_DIR
+):
+    lock_directory = validate_lock_directory(lock_directory)
+
+    lock = load_trusted_module(
+        "datn_v4_hardened_write_lock",
+        LOCK_MODULE
+    )
+    journal = load_trusted_module(
+        "datn_v4_hardened_write_base",
+        JOURNAL_MODULE
+    )
+
+    replay_id = record.get("replay_id")
+
+    with lock.transaction_lock(replay_id, lock_directory):
+        return journal.write_new_journal(
+            record, key, directory
+        )
+
+
+
+
+def read_journal_at(
+    directory_fd,
+    name,
+    replay_id,
+    key,
+    journal,
+):
+    """Read and authenticate Journal through a retained directory FD."""
+
+    import json
+
+    journal.validate_id(replay_id)
+
+    if (
+        not isinstance(name, str)
+        or name != replay_id + ".json"
+    ):
+        raise ValueError("INVALID_JOURNAL_NAME")
+
+    before = os.stat(
+        name,
+        dir_fd=directory_fd,
+        follow_symlinks=False,
+    )
+
+    if (
+        not stat.S_ISREG(before.st_mode)
+        or before.st_nlink != 1
+        or before.st_uid != 0
+        or before.st_gid != 0
+        or stat.S_IMODE(before.st_mode) != 0o600
+        or before.st_size > 8192
+        or before.st_size == 0
+    ):
+        raise ValueError("UNSAFE_JOURNAL_FILE")
+
+    flags = (
+        os.O_RDONLY
+        | os.O_NOFOLLOW
+        | os.O_NONBLOCK
+        | os.O_CLOEXEC
+    )
+
+    fd = os.open(
+        name,
+        flags,
+        dir_fd=directory_fd,
+    )
+
+    try:
+        opened = os.fstat(fd)
+
+        if (
+            not stat.S_ISREG(opened.st_mode)
+            or opened.st_nlink != 1
+            or opened.st_uid != 0
+            or opened.st_gid != 0
+            or stat.S_IMODE(opened.st_mode) != 0o600
+            or (opened.st_dev, opened.st_ino)
+            != (before.st_dev, before.st_ino)
+            or opened.st_size > 8192
+        ):
+            raise ValueError("JOURNAL_CHANGED")
+
+        chunks = []
+        total = 0
+
+        while True:
+            block = os.read(fd, 8193 - total)
+
+            if not block:
+                break
+
+            chunks.append(block)
+            total += len(block)
+
+            if total > 8192:
+                raise ValueError("JOURNAL_TOO_LARGE")
+
+        data = b"".join(chunks)
+        after = os.fstat(fd)
+
+        if (
+            opened.st_dev != after.st_dev
+            or opened.st_ino != after.st_ino
+            or opened.st_size != after.st_size
+            or opened.st_mtime_ns != after.st_mtime_ns
+            or opened.st_ctime_ns != after.st_ctime_ns
+            or len(data) != after.st_size
+        ):
+            raise ValueError("JOURNAL_CHANGED_DURING_READ")
+
+        current = os.stat(
+            name,
+            dir_fd=directory_fd,
+            follow_symlinks=False,
+        )
+
+        if (
+            current.st_dev != after.st_dev
+            or current.st_ino != after.st_ino
+            or current.st_nlink != 1
+            or current.st_uid != 0
+            or current.st_gid != 0
+            or stat.S_IMODE(current.st_mode) != 0o600
+        ):
+            raise ValueError("JOURNAL_PATH_CHANGED")
+
+    finally:
+        os.close(fd)
+
+    try:
+        record = json.loads(
+            data.decode("utf-8"),
+            object_pairs_hook=journal.no_duplicate_keys,
+        )
+    except (UnicodeError, json.JSONDecodeError) as exc:
+        raise ValueError("INVALID_JOURNAL_JSON") from exc
+
+    if not isinstance(record, dict):
+        raise ValueError("INVALID_JOURNAL_OBJECT")
+
+    if record.get("replay_id") != replay_id:
+        raise ValueError("REPLAY_ID_MISMATCH")
+
+    if not journal.verify_record(record, key):
+        raise ValueError("JOURNAL_HMAC_INVALID")
+
+    return record
+
+
+def transition_journal_under_lock(
+    replay_id,
+    expected_status,
+    new_status,
+    key,
+    directory=JOURNAL_DIR,
+    disk_verified=False,
+    completion_verified=False,
+):
+    """Publish an authenticated journal using a retained directory FD."""
+
+    journal = load_trusted_module(
+        "datn_v4_recovery_journal_base",
+        JOURNAL_MODULE,
+    )
+
+    if journal.TRANSITIONS.get(expected_status) != new_status:
+        raise ValueError("INVALID_STATUS_TRANSITION")
+
+    if new_status == "VERIFIED" and disk_verified is not True:
+        raise ValueError("DISK_VERIFICATION_REQUIRED")
+
+    if new_status == "COMPLETED" and completion_verified is not True:
+        raise ValueError("COMPLETION_VERIFICATION_REQUIRED")
+
+    path = journal.journal_path(replay_id, directory)
+    parent = path.parent
+    name = path.name
+
+    if not name or name in (".", ".."):
+        raise ValueError("INVALID_JOURNAL_NAME")
+
+    # Retain the exact verified Journal directory inode.
+    before_dir = parent.lstat()
+
+    if (
+        not stat.S_ISDIR(before_dir.st_mode)
+        or before_dir.st_uid != 0
+        or before_dir.st_gid != 0
+        or stat.S_IMODE(before_dir.st_mode) != 0o700
+    ):
+        raise ValueError("INVALID_JOURNAL_DIRECTORY")
+
+    directory_fd = os.open(
+        parent,
+        os.O_RDONLY | os.O_DIRECTORY |
+        os.O_NOFOLLOW | os.O_CLOEXEC,
+    )
+
+    fd = None
+    temp_name = None
+    published = False
+
+    try:
+        opened_dir = os.fstat(directory_fd)
+
+        if (
+            not stat.S_ISDIR(opened_dir.st_mode)
+            or (opened_dir.st_dev, opened_dir.st_ino)
+            != (before_dir.st_dev, before_dir.st_ino)
+            or opened_dir.st_uid != 0
+            or opened_dir.st_gid != 0
+            or stat.S_IMODE(opened_dir.st_mode) != 0o700
+        ):
+            raise ValueError("JOURNAL_DIRECTORY_CHANGED")
+
+        current_dir = os.stat(parent, follow_symlinks=False)
+
+        if (
+            (current_dir.st_dev, current_dir.st_ino)
+            != (opened_dir.st_dev, opened_dir.st_ino)
+        ):
+            raise ValueError("JOURNAL_DIRECTORY_REPLACED")
+
+        # Authenticate original Journal.
+        current = read_journal_at(
+            directory_fd,
+            name,
+            replay_id,
+            key,
+            journal,
+        )
+
+        if current["status"] != expected_status:
+            raise ValueError("JOURNAL_STATUS_MISMATCH")
+
+        before = os.stat(
+            name,
+            dir_fd=directory_fd,
+            follow_symlinks=False,
+        )
+
+        if (
+            not stat.S_ISREG(before.st_mode)
+            or before.st_nlink != 1
+            or before.st_uid != 0
+            or before.st_gid != 0
+            or stat.S_IMODE(before.st_mode) != 0o600
+        ):
+            raise ValueError("UNSAFE_ORIGINAL_JOURNAL")
+
+        identity = (before.st_dev, before.st_ino)
+
+        signature = (
+            before.st_dev,
+            before.st_ino,
+            before.st_size,
+            before.st_mtime_ns,
+            before.st_ctime_ns,
+        )
+
+        updated = dict(current)
+        updated["status"] = new_status
+        updated["updated_at_utc"] = journal.utc_now()
+
+        signed = journal.sign_record(updated, key)
+        journal.validate_record(signed)
+
+        import json
+
+        payload = (
+            json.dumps(
+                signed,
+                sort_keys=True,
+                separators=(",", ":"),
+            ) + "\n"
+        ).encode("utf-8")
+
+        # Create temporary file inside the retained directory.
+        for _ in range(32):
+            candidate = ".tmp_" + secrets.token_hex(16)
+
+            try:
+                fd = os.open(
+                    candidate,
+                    os.O_WRONLY | os.O_CREAT | os.O_EXCL |
+                    os.O_NOFOLLOW | os.O_CLOEXEC,
+                    0o600,
+                    dir_fd=directory_fd,
+                )
+                temp_name = candidate
+                break
+            except FileExistsError:
+                continue
+
+        if fd is None:
+            raise RuntimeError("TEMPORARY_NAME_EXHAUSTED")
+
+        os.fchown(fd, 0, 0)
+        os.fchmod(fd, 0o600)
+
+        temp_info = os.fstat(fd)
+        temp_identity = (temp_info.st_dev, temp_info.st_ino)
+
+        if (
+            not stat.S_ISREG(temp_info.st_mode)
+            or temp_info.st_nlink != 1
+            or temp_info.st_uid != 0
+            or temp_info.st_gid != 0
+            or stat.S_IMODE(temp_info.st_mode) != 0o600
+        ):
+            raise ValueError("UNSAFE_TEMP_FILE")
+
+        offset = 0
+
+        while offset < len(payload):
+            count = os.write(fd, payload[offset:])
+
+            if count <= 0:
+                raise OSError("SHORT_WRITE")
+
+            offset += count
+
+        os.fsync(fd)
+
+        written = os.fstat(fd)
+
+        if (
+            (written.st_dev, written.st_ino) != temp_identity
+            or written.st_size != len(payload)
+            or written.st_nlink != 1
+        ):
+            raise ValueError("TEMP_WRITE_MISMATCH")
+
+        os.close(fd)
+        fd = None
+
+        # Revalidate original Journal immediately before publication.
+        latest = os.stat(
+            name,
+            dir_fd=directory_fd,
+            follow_symlinks=False,
+        )
+
+        latest_signature = (
+            latest.st_dev,
+            latest.st_ino,
+            latest.st_size,
+            latest.st_mtime_ns,
+            latest.st_ctime_ns,
+        )
+
+        if (
+            latest_signature != signature
+            or (latest.st_dev, latest.st_ino) != identity
+            or not stat.S_ISREG(latest.st_mode)
+            or latest.st_nlink != 1
+            or latest.st_uid != 0
+            or latest.st_gid != 0
+            or stat.S_IMODE(latest.st_mode) != 0o600
+        ):
+            raise ValueError("ORIGINAL_JOURNAL_CHANGED")
+
+        temp_latest = os.stat(
+            temp_name,
+            dir_fd=directory_fd,
+            follow_symlinks=False,
+        )
+
+        if (
+            not stat.S_ISREG(temp_latest.st_mode)
+            or (temp_latest.st_dev, temp_latest.st_ino)
+            != temp_identity
+            or temp_latest.st_nlink != 1
+            or temp_latest.st_uid != 0
+            or temp_latest.st_gid != 0
+            or stat.S_IMODE(temp_latest.st_mode) != 0o600
+        ):
+            raise ValueError("TEMP_FILE_CHANGED")
+
+        # Atomic publication within the retained directory inode.
+        os.replace(
+            temp_name,
+            name,
+            src_dir_fd=directory_fd,
+            dst_dir_fd=directory_fd,
+        )
+
+        published = True
+        temp_name = None
+
+        os.fsync(directory_fd)
+
+        # Confirm exact published inode and permissions.
+        final_info = os.stat(
+            name,
+            dir_fd=directory_fd,
+            follow_symlinks=False,
+        )
+
+        if (
+            not stat.S_ISREG(final_info.st_mode)
+            or (final_info.st_dev, final_info.st_ino)
+            != temp_identity
+            or final_info.st_nlink != 1
+            or final_info.st_uid != 0
+            or final_info.st_gid != 0
+            or stat.S_IMODE(final_info.st_mode) != 0o600
+            or final_info.st_size != len(payload)
+        ):
+            raise ValueError("PUBLISHED_JOURNAL_IDENTITY_MISMATCH")
+
+        # Verify directory pathname still references retained inode.
+        current_dir = os.stat(parent, follow_symlinks=False)
+
+        if (
+            (current_dir.st_dev, current_dir.st_ino)
+            != (opened_dir.st_dev, opened_dir.st_ino)
+        ):
+            raise ValueError("JOURNAL_DIRECTORY_REPLACED")
+
+        # Authenticate the published Journal.
+        result = read_journal_at(
+            directory_fd,
+            name,
+            replay_id,
+            key,
+            journal,
+        )
+
+        if (
+            result["status"] != new_status
+            or result["hmac_sha256"] != signed["hmac_sha256"]
+        ):
+            raise ValueError("PUBLISHED_JOURNAL_MISMATCH")
+
+        return result
+
+    finally:
+        if fd is not None:
+            os.close(fd)
+
+        if temp_name is not None:
+            try:
+                os.unlink(temp_name, dir_fd=directory_fd)
+                os.fsync(directory_fd)
+            except FileNotFoundError:
+                pass
+
+        os.close(directory_fd)
+
+
+def transition_journal_locked(
+    replay_id,
+    expected_status,
+    new_status,
+    key,
+    directory=JOURNAL_DIR,
+    lock_directory=LOCK_DIR,
+    disk_verified=False,
+    completion_verified=False,
+):
+    """Acquire transaction lock before changing Journal."""
+    lock_directory = validate_lock_directory(lock_directory)
+    lock = load_trusted_module(
+        "datn_v4_recovery_transition_lock",
+        LOCK_MODULE
+    )
+
+    with lock.transaction_lock(replay_id, lock_directory):
+        return transition_journal_under_lock(
+            replay_id,
+            expected_status,
+            new_status,
+            key,
+            directory=directory,
+            disk_verified=disk_verified,
+            completion_verified=completion_verified,
+        )
+
+
+if __name__ == "__main__":
+    raise SystemExit("V4_HARDENED_JOURNAL_LIBRARY_ONLY")

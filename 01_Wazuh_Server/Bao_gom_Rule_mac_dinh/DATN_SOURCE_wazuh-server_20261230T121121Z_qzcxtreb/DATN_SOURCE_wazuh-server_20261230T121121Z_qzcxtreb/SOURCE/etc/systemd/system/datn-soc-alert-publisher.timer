@@ -1,0 +1,11 @@
+[Unit]
+Description=DATN SOC automatic multi-stage alert publisher timer
+
+[Timer]
+Unit=datn-soc-alert-publisher.service
+OnActiveSec=90s
+OnUnitInactiveSec=60s
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target

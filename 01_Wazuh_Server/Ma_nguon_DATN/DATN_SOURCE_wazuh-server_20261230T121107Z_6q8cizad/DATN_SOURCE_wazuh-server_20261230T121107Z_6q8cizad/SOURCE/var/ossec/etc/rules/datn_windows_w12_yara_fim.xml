@@ -1,0 +1,15 @@
+<group name="syscheck,datn_yara_lab,">
+  <rule id="100660" level="7">
+    <if_sid>554</if_sid>
+    <field name="file" type="pcre2">(?i)^c:\\fim-lab\\yara-lab\\[^\\]+$</field>
+    <description>DATN W12 - File added to YARA scan lab.</description>
+    <group>datn_yara_trigger,</group>
+  </rule>
+
+  <rule id="100661" level="7">
+    <if_sid>550</if_sid>
+    <field name="file" type="pcre2">(?i)^c:\\fim-lab\\yara-lab\\[^\\]+$</field>
+    <description>DATN W12 - File modified in YARA scan lab.</description>
+    <group>datn_yara_trigger,</group>
+  </rule>
+</group>

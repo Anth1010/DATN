@@ -1,0 +1,6 @@
+{
+  "schema": "DATN_FORWARD_ENROLLMENT_POLICY_V1",
+  "activation_utc": "2026-12-19T11:25:37.604104+00:00",
+  "historical_enrollment_allowed": false,
+  "automatic_signing_enabled": false
+}

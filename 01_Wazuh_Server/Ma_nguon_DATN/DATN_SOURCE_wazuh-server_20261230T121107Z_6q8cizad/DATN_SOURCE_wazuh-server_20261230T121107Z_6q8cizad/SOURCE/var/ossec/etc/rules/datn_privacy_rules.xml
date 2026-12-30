@@ -1,0 +1,17 @@
+<group name="datn_privacy,syscheck,">
+
+  <rule id="100420" level="12">
+    <if_sid>550</if_sid>
+    <match>fim-lab\privacy</match>
+    <description>DATN: Critical Privacy file modified on Windows</description>
+    <group>datn_privacy_modified,</group>
+  </rule>
+
+  <rule id="100421" level="12">
+    <if_sid>553</if_sid>
+    <match>fim-lab\privacy</match>
+    <description>DATN: Critical Privacy file deleted on Windows</description>
+    <group>datn_privacy_deleted,</group>
+  </rule>
+
+</group>

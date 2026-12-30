@@ -1,0 +1,9 @@
+<group name="windows,iis,datn_web,">
+  <rule id="100612" level="8">
+    <if_sid>31100,31108</if_sid>
+    <srcport type="pcre2">^8088$</srcport>
+    <url type="pcre2">(?i)(?:%27|')(?:%20|\+)+(?:or|and)(?:%20|\+)+(?:%27|')([0-9]{1,12})(?:%27|')(?:%20|\+)*(?:%3d|=)(?:%20|\+)*(?:%27|')\1(?=(?:%27|'|\x26|$))</url>
+    <description>DATN Windows IIS: Suspicious SQL injection boolean tautology from $(srcip)</description>
+    <mitre><id>T1190</id></mitre>
+  </rule>
+</group>

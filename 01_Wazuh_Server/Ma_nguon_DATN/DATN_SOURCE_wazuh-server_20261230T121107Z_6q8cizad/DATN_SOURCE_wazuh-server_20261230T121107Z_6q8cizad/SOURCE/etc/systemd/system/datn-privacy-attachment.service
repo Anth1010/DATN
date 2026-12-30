@@ -1,0 +1,25 @@
+[Unit]
+Description=DATN Privacy Attachment Worker
+Wants=network-online.target
+After=network-online.target local-fs.target
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+
+Environment=PYTHONDONTWRITEBYTECODE=1
+
+ExecStart=/opt/datn/backup/datn_privacy_attachment_dispatcher.sh
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+
+ReadOnlyPaths=/var/lib/datn-backup
+ReadOnlyPaths=/opt/datn/backup
+ReadOnlyPaths=/etc/datn/gmail.env
+
+ReadWritePaths=/var/lib/datn-privacy-attachment
+

@@ -1,0 +1,12 @@
+<group name="datn_windows_detection,datn_powershell,">
+  <rule id="100600" level="8">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\(?:powershell|pwsh)\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:^|[ \t])-(?:enc|encodedcommand)(?=[ \t]|$)</field>
+    <description>DATN Windows: PowerShell EncodedCommand execution detected</description>
+    <mitre>
+      <id>T1059.001</id>
+    </mitre>
+    <group>execution,suspicious_command,</group>
+  </rule>
+</group>

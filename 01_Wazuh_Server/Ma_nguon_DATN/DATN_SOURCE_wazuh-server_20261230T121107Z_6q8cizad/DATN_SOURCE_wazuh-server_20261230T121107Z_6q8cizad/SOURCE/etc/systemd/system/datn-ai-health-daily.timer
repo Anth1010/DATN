@@ -1,0 +1,11 @@
+[Unit]
+Description=Run DATN Gemini AI Health Daily at 07:00 Vietnam Time
+
+[Timer]
+OnCalendar=*-*-* 07:00:00 Asia/Ho_Chi_Minh
+Persistent=true
+AccuracySec=1min
+Unit=datn-ai-health-daily.service
+
+[Install]
+WantedBy=timers.target

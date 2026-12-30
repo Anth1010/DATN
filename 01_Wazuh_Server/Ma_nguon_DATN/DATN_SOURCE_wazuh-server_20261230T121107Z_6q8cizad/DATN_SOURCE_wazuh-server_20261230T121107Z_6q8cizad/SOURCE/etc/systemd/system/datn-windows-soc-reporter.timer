@@ -1,0 +1,11 @@
+[Unit]
+Description=DATN Windows SOC Reporter Every Five Minutes
+
+[Timer]
+OnCalendar=*-*-* *:02/5:00 UTC
+Persistent=true
+AccuracySec=30s
+Unit=datn-windows-soc-reporter.service
+
+[Install]
+WantedBy=timers.target

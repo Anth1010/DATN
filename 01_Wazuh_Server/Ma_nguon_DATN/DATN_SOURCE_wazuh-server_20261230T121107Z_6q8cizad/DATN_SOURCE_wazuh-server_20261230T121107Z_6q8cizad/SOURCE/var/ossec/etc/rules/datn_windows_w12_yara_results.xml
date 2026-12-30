@@ -1,0 +1,25 @@
+<group name="datn_w12_yara,">
+  <rule id="100662" level="12">
+    <decoded_as>json</decoded_as>
+    <field name="datn_w12_schema" type="pcre2">^v1$</field>
+    <field name="datn_w12_event" type="pcre2">^YARA_MATCH$</field>
+    <field name="datn_w12_status" type="pcre2">^MATCH$</field>
+    <field name="datn_w12_agent" type="pcre2">^001$</field>
+    <field name="datn_w12_yara_rule" type="pcre2">^DATN_W12_SAFE_TEST$</field>
+    <field name="datn_w12_file" type="pcre2">(?i)^c:\\fim-lab\\yara-lab\\[^\\]+$</field>
+    <field name="datn_w12_sha256" type="pcre2">^[a-f0-9]{64}$</field>
+    <description>DATN W12 - YARA laboratory signature matched on Windows agent 001.</description>
+    <group>datn_yara_match,</group>
+  </rule>
+
+  <rule id="100663" level="10">
+    <decoded_as>json</decoded_as>
+    <field name="datn_w12_schema" type="pcre2">^v1$</field>
+    <field name="datn_w12_event" type="pcre2">^YARA_ERROR$</field>
+    <field name="datn_w12_status" type="pcre2">^ERROR$</field>
+    <field name="datn_w12_agent" type="pcre2">^001$</field>
+    <field name="datn_w12_error_code" type="pcre2">^[A-Z][A-Z0-9_]{3,80}$</field>
+    <description>DATN W12 - YARA scanning failed on Windows agent 001.</description>
+    <group>datn_yara_error,</group>
+  </rule>
+</group>

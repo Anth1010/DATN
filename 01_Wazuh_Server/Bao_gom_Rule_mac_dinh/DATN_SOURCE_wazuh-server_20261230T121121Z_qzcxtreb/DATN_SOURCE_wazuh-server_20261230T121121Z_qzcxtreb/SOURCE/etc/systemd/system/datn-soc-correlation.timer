@@ -1,0 +1,11 @@
+[Unit]
+Description=DATN SOC correlation every minute
+
+[Timer]
+Unit=datn-soc-correlation.service
+OnActiveSec=60s
+OnUnitInactiveSec=60s
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target

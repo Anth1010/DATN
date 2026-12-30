@@ -1,0 +1,3 @@
+source_path,reason
+/var/ossec/ruleset/rules/0360-serv-u_rules.xml,REVIEW_POSSIBLE_SECRET
+/var/ossec/ruleset/decoders/0280-serv-u_decoders.xml,REVIEW_POSSIBLE_SECRET

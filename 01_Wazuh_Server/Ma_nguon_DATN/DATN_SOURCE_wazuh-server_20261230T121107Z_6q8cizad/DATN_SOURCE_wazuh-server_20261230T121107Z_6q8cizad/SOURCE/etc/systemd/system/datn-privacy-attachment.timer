@@ -1,0 +1,11 @@
+[Unit]
+Description=DATN Privacy Attachment Processing Timer
+
+[Timer]
+OnBootSec=30s
+OnUnitInactiveSec=15s
+AccuracySec=1s
+Unit=datn-privacy-attachment.service
+
+[Install]
+WantedBy=timers.target

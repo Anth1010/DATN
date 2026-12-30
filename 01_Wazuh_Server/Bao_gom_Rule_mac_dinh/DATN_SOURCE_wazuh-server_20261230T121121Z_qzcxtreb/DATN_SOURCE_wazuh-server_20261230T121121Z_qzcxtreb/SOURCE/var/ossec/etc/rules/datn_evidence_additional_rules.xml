@@ -1,0 +1,33 @@
+<group name="datn_evidence_integrity_extra,">
+  <rule id="100413" level="10">
+    <decoded_as>json</decoded_as>
+    <location type="pcre2">^/var/log/datn\-evidence/verification\-events\.jsonl$</location>
+    <field name="case_id" type="pcre2">^KB13_</field>
+    <field name="datn_evidence_event" type="pcre2">^verification_transition$</field>
+    <field name="datn_evidence_alert_class" type="pcre2">^VERIFICATION_ERROR$</field>
+    <field name="result" type="pcre2">^ERROR$</field>
+    <description>DATN: Evidence verification processing error</description>
+    <group>datn_evidence_verification_error,</group>
+  </rule>
+  <rule id="100414" level="12">
+    <decoded_as>json</decoded_as>
+    <location type="pcre2">^/var/log/datn\-evidence/verification\-events\.jsonl$</location>
+    <field name="case_id" type="pcre2">^KB13_</field>
+    <field name="datn_evidence_event" type="pcre2">^verification_transition$</field>
+    <field name="datn_evidence_alert_class" type="pcre2">^STRUCTURE_FAILURE$</field>
+    <field name="result" type="pcre2">^FAIL$</field>
+    <description>DATN: Evidence missing or structurally inconsistent</description>
+    <group>datn_evidence_missing_or_invalid,</group>
+  </rule>
+
+  <rule id="100415" level="5">
+    <decoded_as>json</decoded_as>
+    <location type="pcre2">^/var/log/datn\-evidence/verification\-events\.jsonl$</location>
+    <field name="case_id" type="pcre2">^KB13_</field>
+    <field name="datn_evidence_event" type="pcre2">^verification_transition$</field>
+    <field name="datn_evidence_alert_class" type="pcre2">^RECOVERY$</field>
+    <field name="result" type="pcre2">^PASS$</field>
+    <description>DATN: Evidence verification recovered</description>
+    <group>datn_evidence_recovered,</group>
+  </rule>
+</group>

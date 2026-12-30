@@ -1,0 +1,24 @@
+<group name="datn,clamav,">
+
+  <rule id="100681" level="3">
+    <decoded_as>json</decoded_as>
+    <field name="datn_clamav" type="pcre2">^v1$</field>
+    <field name="result" type="pcre2">^CLEAN$</field>
+    <description>DATN ClamAV - Clean scan completed</description>
+  </rule>
+
+  <rule id="100682" level="12">
+    <decoded_as>json</decoded_as>
+    <field name="datn_clamav" type="pcre2">^v1$</field>
+    <field name="result" type="pcre2">^DETECTED$</field>
+    <description>DATN ClamAV - Signature detected</description>
+  </rule>
+
+  <rule id="100683" level="10">
+    <decoded_as>json</decoded_as>
+    <field name="datn_clamav" type="pcre2">^v1$</field>
+    <field name="result" type="pcre2">^ERROR$</field>
+    <description>DATN ClamAV - Scan error</description>
+  </rule>
+
+</group>

@@ -1,0 +1,4 @@
+﻿"TaskName","TaskPath","State","Executable","Intervals"
+"DATN-Anchor-V2-Alert-Monitor","\","Ready","C:\WINDOWS\System32\wscript.exe","PT5M"
+"DATN-Anchor-V2-Verify-5min","\","Ready","C:\WINDOWS\System32\wscript.exe","PT5M"
+"DATN-Forward-Enrollment-D7","\","Ready","C:\WINDOWS\System32\wscript.exe","PT1M"

@@ -1,0 +1,11 @@
+[Unit]
+Description=DATN Automatic Backup Timer
+
+[Timer]
+OnBootSec=30s
+OnUnitInactiveSec=10s
+AccuracySec=1s
+Unit=datn-backup.service
+
+[Install]
+WantedBy=timers.target

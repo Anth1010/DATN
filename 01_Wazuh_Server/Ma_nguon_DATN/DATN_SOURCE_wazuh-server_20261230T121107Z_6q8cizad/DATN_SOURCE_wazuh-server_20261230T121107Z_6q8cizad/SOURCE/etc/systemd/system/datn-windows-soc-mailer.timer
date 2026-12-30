@@ -1,0 +1,11 @@
+[Unit]
+Description=DATN Windows Agent001 SOC Mailer - every five minutes after Reporter
+
+[Timer]
+OnCalendar=*-*-* *:04/5:00 UTC
+AccuracySec=30s
+Persistent=false
+Unit=datn-windows-soc-mailer.service
+
+[Install]
+WantedBy=timers.target

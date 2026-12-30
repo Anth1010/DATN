@@ -1,0 +1,11 @@
+[Unit]
+Description=DATN Gemini AI Health Daily Report
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+UMask=0077
+TimeoutStartSec=300
+ExecStart=/usr/bin/flock -n /run/datn-ai-health-daily.lock /usr/bin/python3 -I -B /opt/datn/ai-health/datn_soc_gemini_health_bridge_v1.py --generate --hours 24 --model gemini-3.5-flash-lite --api-key-file /root/.config/datn-ai/gemini.key --allow-external-api --acknowledge-data-sharing

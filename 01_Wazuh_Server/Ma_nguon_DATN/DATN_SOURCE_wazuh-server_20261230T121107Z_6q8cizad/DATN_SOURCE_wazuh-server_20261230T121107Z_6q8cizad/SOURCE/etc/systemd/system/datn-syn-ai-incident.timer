@@ -1,0 +1,11 @@
+[Unit]
+Description=DATN SYN Incident AI Worker Timer
+
+[Timer]
+OnActiveSec=5s
+OnUnitInactiveSec=5s
+AccuracySec=1s
+Unit=datn-syn-ai-incident.service
+
+[Install]
+WantedBy=timers.target

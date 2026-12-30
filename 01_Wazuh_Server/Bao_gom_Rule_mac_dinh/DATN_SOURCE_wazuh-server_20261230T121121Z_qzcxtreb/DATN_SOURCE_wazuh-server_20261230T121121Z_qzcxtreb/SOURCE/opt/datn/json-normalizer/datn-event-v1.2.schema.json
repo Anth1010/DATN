@@ -1,0 +1,1998 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DATN Common Event Schema v1.2",
+  "oneOf": [
+    {
+      "title": "DATN Normalized Event V1",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "record_id",
+        "timestamp_utc",
+        "observed_at_utc",
+        "component",
+        "event_type",
+        "case_id",
+        "alert_id",
+        "rule_id",
+        "agent_id",
+        "status",
+        "reason_code",
+        "source",
+        "details"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1.2"
+        },
+        "record_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "timestamp_utc": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "observed_at_utc": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "component": {
+          "enum": [
+            "evidence_verifier",
+            "privacy"
+          ]
+        },
+        "event_type": {
+          "enum": [
+            "evidence.verification",
+            "privacy.notification"
+          ]
+        },
+        "case_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "alert_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]+\\.[0-9]+$"
+        },
+        "rule_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]+$"
+        },
+        "agent_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{3,}$"
+        },
+        "status": {
+          "type": "string"
+        },
+        "reason_code": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "path",
+            "sha256",
+            "hash_scope",
+            "selector"
+          ],
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "hash_scope": {
+              "enum": [
+                "FILE_BYTES",
+                "JSONL_LINE_BYTES",
+                "CANONICAL_JSON_VALUE_V1"
+              ]
+            },
+            "selector": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "details": {
+          "type": "object"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "event_type": {
+                "const": "evidence.verification"
+              }
+            },
+            "required": [
+              "event_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "component": {
+                "const": "evidence_verifier"
+              },
+              "status": {
+                "enum": [
+                  "PASS",
+                  "FAIL",
+                  "ERROR"
+                ]
+              },
+              "details": {
+                "type": "object",
+                "properties": {
+                  "expected_sha256": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "actual_sha256": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "expected_size": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0
+                  },
+                  "actual_size": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0
+                  },
+                  "anchor_status": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "reason_text": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "verifier_version": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "manifest_sha256": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "anchor_manifest_sha256": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "hmac_policy": {
+                    "enum": [
+                      null,
+                      "LEGACY",
+                      "REQUIRED_NEW",
+                      "SYSTEM_ERROR"
+                    ]
+                  },
+                  "hmac_status": {
+                    "enum": [
+                      null,
+                      "MATCH",
+                      "MISMATCH",
+                      "MISSING",
+                      "NOT_VERIFIED",
+                      "LEGACY_NOT_REQUIRED"
+                    ]
+                  },
+                  "hmac_result": {
+                    "enum": [
+                      null,
+                      "PASS",
+                      "FAIL",
+                      "ERROR"
+                    ]
+                  },
+                  "hmac_reason_code": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^[A-Z][A-Z0-9_]*$"
+                  },
+                  "hmac_manifest_sha256": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "hmac_evidence_status": {
+                    "enum": [
+                      null,
+                      "MATCH",
+                      "MISMATCH",
+                      "NOT_VERIFIED"
+                    ]
+                  },
+                  "hmac_actual_sha256": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "hmac_actual_size": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0
+                  },
+                  "anchor_verification_result": {
+                    "enum": [
+                      null,
+                      "PASS",
+                      "FAIL",
+                      "ERROR"
+                    ]
+                  },
+                  "anchor_verification_reason": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "expected_sha256",
+                  "actual_sha256",
+                  "expected_size",
+                  "actual_size",
+                  "anchor_status",
+                  "reason_text",
+                  "verifier_version",
+                  "manifest_sha256",
+                  "anchor_manifest_sha256",
+                  "hmac_policy",
+                  "hmac_status",
+                  "hmac_result",
+                  "hmac_reason_code",
+                  "hmac_manifest_sha256",
+                  "hmac_evidence_status",
+                  "hmac_actual_sha256",
+                  "hmac_actual_size",
+                  "anchor_verification_result",
+                  "anchor_verification_reason"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "event_type": {
+                "const": "privacy.notification"
+              }
+            },
+            "required": [
+              "event_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "component": {
+                "const": "privacy"
+              },
+              "status": {
+                "enum": [
+                  "PREPARED",
+                  "SENDING",
+                  "SENT",
+                  "UNKNOWN",
+                  "MANUAL_REVIEW"
+                ]
+              },
+              "details": {
+                "type": "object",
+                "properties": {
+                  "sha256": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "size_bytes": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0
+                  },
+                  "smtp_result": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "attachment_count": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0
+                  },
+                  "mailbox_delivery_verified": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "sha256",
+                  "size_bytes",
+                  "smtp_result",
+                  "attachment_count",
+                  "mailbox_delivery_verified"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1.2"
+        },
+        "record_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "timestamp_utc": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "observed_at_utc": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "component": {
+          "const": "evidence_collector"
+        },
+        "event_type": {
+          "const": "evidence.collection"
+        },
+        "case_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "alert_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]+\\.[0-9]+$"
+        },
+        "rule_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]+$"
+        },
+        "agent_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{3,}$"
+        },
+        "status": {
+          "enum": [
+            "RECORDED"
+          ]
+        },
+        "reason_code": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "path",
+            "sha256",
+            "hash_scope",
+            "selector"
+          ],
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "hash_scope": {
+              "enum": [
+                "FILE_BYTES",
+                "JSONL_LINE_BYTES",
+                "CANONICAL_JSON_VALUE_V1"
+              ]
+            },
+            "selector": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "details": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "collector_source",
+            "hash_algorithm",
+            "evidence_file",
+            "evidence_sha256",
+            "evidence_size_bytes"
+          ],
+          "properties": {
+            "collector_source": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "hash_algorithm": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "evidence_file": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "evidence_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "evidence_size_bytes": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            }
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "record_id",
+        "timestamp_utc",
+        "observed_at_utc",
+        "component",
+        "event_type",
+        "case_id",
+        "alert_id",
+        "rule_id",
+        "agent_id",
+        "status",
+        "reason_code",
+        "source",
+        "details"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1.2"
+        },
+        "record_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "timestamp_utc": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "observed_at_utc": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "component": {
+          "const": "syn_ai"
+        },
+        "event_type": {
+          "const": "syn.ai.report"
+        },
+        "case_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "alert_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]+\\.[0-9]+$"
+        },
+        "rule_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]+$"
+        },
+        "agent_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{3,}$"
+        },
+        "status": {
+          "enum": [
+            "RECORDED"
+          ]
+        },
+        "reason_code": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "path",
+            "sha256",
+            "hash_scope",
+            "selector"
+          ],
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "hash_scope": {
+              "enum": [
+                "FILE_BYTES",
+                "JSONL_LINE_BYTES",
+                "CANONICAL_JSON_VALUE_V1"
+              ]
+            },
+            "selector": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "details": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "native_schema",
+            "model",
+            "generation_mode",
+            "evidence_sha256",
+            "evidence_manifest_sha256",
+            "evidence_alert_id",
+            "source_alert_id",
+            "manual_review_required",
+            "ai_executed_active_response"
+          ],
+          "properties": {
+            "native_schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "model": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "generation_mode": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "evidence_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "evidence_manifest_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "evidence_alert_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "source_alert_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "manual_review_required": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "ai_executed_active_response": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "record_id",
+        "timestamp_utc",
+        "observed_at_utc",
+        "component",
+        "event_type",
+        "case_id",
+        "alert_id",
+        "rule_id",
+        "agent_id",
+        "status",
+        "reason_code",
+        "source",
+        "details"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1.2"
+        },
+        "record_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "timestamp_utc": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "observed_at_utc": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "component": {
+          "const": "syn_ai"
+        },
+        "event_type": {
+          "const": "syn.email.receipt"
+        },
+        "case_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "alert_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]+\\.[0-9]+$"
+        },
+        "rule_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]+$"
+        },
+        "agent_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{3,}$"
+        },
+        "status": {
+          "enum": [
+            "RECORDED"
+          ]
+        },
+        "reason_code": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "path",
+            "sha256",
+            "hash_scope",
+            "selector"
+          ],
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "hash_scope": {
+              "enum": [
+                "FILE_BYTES",
+                "JSONL_LINE_BYTES",
+                "CANONICAL_JSON_VALUE_V1"
+              ]
+            },
+            "selector": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "details": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "native_status",
+            "email_anchor_sha256",
+            "mailbox_delivery_verified"
+          ],
+          "properties": {
+            "native_status": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "email_anchor_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "mailbox_delivery_verified": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "record_id",
+        "timestamp_utc",
+        "observed_at_utc",
+        "component",
+        "event_type",
+        "case_id",
+        "alert_id",
+        "rule_id",
+        "agent_id",
+        "status",
+        "reason_code",
+        "source",
+        "details"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1.2"
+        },
+        "record_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "timestamp_utc": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "observed_at_utc": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "component": {
+          "const": "ai_health"
+        },
+        "event_type": {
+          "const": "ai_health.report"
+        },
+        "case_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "alert_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]+\\.[0-9]+$"
+        },
+        "rule_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]+$"
+        },
+        "agent_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{3,}$"
+        },
+        "status": {
+          "enum": [
+            "RECORDED"
+          ]
+        },
+        "reason_code": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "path",
+            "sha256",
+            "hash_scope",
+            "selector"
+          ],
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "hash_scope": {
+              "enum": [
+                "FILE_BYTES",
+                "JSONL_LINE_BYTES",
+                "CANONICAL_JSON_VALUE_V1"
+              ]
+            },
+            "selector": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "details": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "native_schema",
+            "model",
+            "risk_level",
+            "source_data_sha256",
+            "window_start_utc",
+            "window_end_utc",
+            "manual_review_required_before_email"
+          ],
+          "properties": {
+            "native_schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "model": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "risk_level": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "source_data_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "window_start_utc": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "window_end_utc": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "manual_review_required_before_email": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "record_id",
+        "timestamp_utc",
+        "observed_at_utc",
+        "component",
+        "event_type",
+        "case_id",
+        "alert_id",
+        "rule_id",
+        "agent_id",
+        "status",
+        "reason_code",
+        "source",
+        "details"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1.2"
+        },
+        "record_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "timestamp_utc": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "observed_at_utc": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "component": {
+          "const": "windows_correlation"
+        },
+        "event_type": {
+          "const": "windows.correlation"
+        },
+        "case_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "alert_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]+\\.[0-9]+$"
+        },
+        "rule_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]+$"
+        },
+        "agent_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{3,}$"
+        },
+        "status": {
+          "enum": [
+            "RECORDED"
+          ]
+        },
+        "reason_code": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "path",
+            "sha256",
+            "hash_scope",
+            "selector"
+          ],
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "hash_scope": {
+              "enum": [
+                "FILE_BYTES",
+                "JSONL_LINE_BYTES",
+                "CANONICAL_JSON_VALUE_V1"
+              ]
+            },
+            "selector": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "details": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "native_event",
+            "native_schema",
+            "evidence_id",
+            "gap_ms",
+            "process_ref",
+            "registry_ref",
+            "security_ref",
+            "sources"
+          ],
+          "properties": {
+            "native_event": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "native_schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "evidence_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "gap_ms": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "process_ref": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "registry_ref": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "security_ref": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sources": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "record_id",
+        "timestamp_utc",
+        "observed_at_utc",
+        "component",
+        "event_type",
+        "case_id",
+        "alert_id",
+        "rule_id",
+        "agent_id",
+        "status",
+        "reason_code",
+        "source",
+        "details"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1.2"
+        },
+        "record_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "timestamp_utc": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "observed_at_utc": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "component": {
+          "const": "windows_malware"
+        },
+        "event_type": {
+          "const": "windows.malware.report"
+        },
+        "case_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "alert_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]+\\.[0-9]+$"
+        },
+        "rule_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]+$"
+        },
+        "agent_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{3,}$"
+        },
+        "status": {
+          "enum": [
+            "RECORDED"
+          ]
+        },
+        "reason_code": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "path",
+            "sha256",
+            "hash_scope",
+            "selector"
+          ],
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "hash_scope": {
+              "enum": [
+                "FILE_BYTES",
+                "JSONL_LINE_BYTES",
+                "CANONICAL_JSON_VALUE_V1"
+              ]
+            },
+            "selector": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "details": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "batch_id",
+            "native_schema",
+            "source_manifest_sha256",
+            "source_audit_record_hash",
+            "source_new_actionable_alerts",
+            "yara_events",
+            "clamav_scans",
+            "defender_cases",
+            "yara_matches",
+            "clamav_detected",
+            "defender_quarantined",
+            "single_malware_incident_proven"
+          ],
+          "properties": {
+            "batch_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "native_schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "source_manifest_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "source_audit_record_hash": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "source_new_actionable_alerts": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "yara_events": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "clamav_scans": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "defender_cases": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "yara_matches": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "clamav_detected": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "defender_quarantined": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "single_malware_incident_proven": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "record_id",
+        "timestamp_utc",
+        "observed_at_utc",
+        "component",
+        "event_type",
+        "case_id",
+        "alert_id",
+        "rule_id",
+        "agent_id",
+        "status",
+        "reason_code",
+        "source",
+        "details"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1.2"
+        },
+        "record_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "timestamp_utc": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "observed_at_utc": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "component": {
+          "const": "windows_malware"
+        },
+        "event_type": {
+          "const": "windows.malware.email"
+        },
+        "case_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "alert_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]+\\.[0-9]+$"
+        },
+        "rule_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]+$"
+        },
+        "agent_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{3,}$"
+        },
+        "status": {
+          "enum": [
+            "RECORDED"
+          ]
+        },
+        "reason_code": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "path",
+            "sha256",
+            "hash_scope",
+            "selector"
+          ],
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "hash_scope": {
+              "enum": [
+                "FILE_BYTES",
+                "JSONL_LINE_BYTES",
+                "CANONICAL_JSON_VALUE_V1"
+              ]
+            },
+            "selector": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "details": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "batch_id",
+            "native_status",
+            "smtp_result",
+            "report_manifest_sha256"
+          ],
+          "properties": {
+            "batch_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "native_status": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "smtp_result": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "report_manifest_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "record_id",
+        "timestamp_utc",
+        "observed_at_utc",
+        "component",
+        "event_type",
+        "case_id",
+        "alert_id",
+        "rule_id",
+        "agent_id",
+        "status",
+        "reason_code",
+        "source",
+        "details"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1.2"
+        },
+        "record_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "timestamp_utc": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "observed_at_utc": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "component": {
+          "const": "backup_integrity"
+        },
+        "event_type": {
+          "const": "backup.verification"
+        },
+        "case_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "alert_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]+\\.[0-9]+$"
+        },
+        "rule_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]+$"
+        },
+        "agent_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{3,}$"
+        },
+        "status": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "ERROR",
+            "RECORDED"
+          ]
+        },
+        "reason_code": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "path",
+            "sha256",
+            "hash_scope",
+            "selector"
+          ],
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "hash_scope": {
+              "enum": [
+                "FILE_BYTES",
+                "JSONL_LINE_BYTES",
+                "CANONICAL_JSON_VALUE_V1"
+              ]
+            },
+            "selector": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "details": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "native_result",
+            "native_component",
+            "reason_text",
+            "total_files",
+            "verified",
+            "failed",
+            "legacy_without_audit",
+            "failure_count",
+            "verifier_exit_code"
+          ],
+          "properties": {
+            "native_result": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "native_component": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "reason_text": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "total_files": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "verified": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "failed": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "legacy_without_audit": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "failure_count": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "verifier_exit_code": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "record_id",
+        "timestamp_utc",
+        "observed_at_utc",
+        "component",
+        "event_type",
+        "case_id",
+        "alert_id",
+        "rule_id",
+        "agent_id",
+        "status",
+        "reason_code",
+        "source",
+        "details"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1.2"
+        },
+        "record_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "timestamp_utc": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "observed_at_utc": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "component": {
+          "const": "soc_correlation"
+        },
+        "event_type": {
+          "const": "soc.correlation.pending"
+        },
+        "case_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "alert_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]+\\.[0-9]+$"
+        },
+        "rule_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]+$"
+        },
+        "agent_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{3,}$"
+        },
+        "status": {
+          "enum": [
+            "RECORDED"
+          ]
+        },
+        "reason_code": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "path",
+            "sha256",
+            "hash_scope",
+            "selector"
+          ],
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "hash_scope": {
+              "enum": [
+                "FILE_BYTES",
+                "JSONL_LINE_BYTES",
+                "CANONICAL_JSON_VALUE_V1"
+              ]
+            },
+            "selector": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "details": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "native_schema",
+            "pending_count",
+            "events_sha256"
+          ],
+          "properties": {
+            "native_schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "pending_count": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "events_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "record_id",
+        "timestamp_utc",
+        "observed_at_utc",
+        "component",
+        "event_type",
+        "case_id",
+        "alert_id",
+        "rule_id",
+        "agent_id",
+        "status",
+        "reason_code",
+        "source",
+        "details"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

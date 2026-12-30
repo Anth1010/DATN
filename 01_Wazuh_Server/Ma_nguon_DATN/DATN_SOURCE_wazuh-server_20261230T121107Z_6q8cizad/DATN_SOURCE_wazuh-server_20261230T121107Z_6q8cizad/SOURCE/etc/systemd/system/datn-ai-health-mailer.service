@@ -1,0 +1,11 @@
+[Unit]
+Description=DATN Gemini AI Health Verified Report Email Notification
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+UMask=0077
+TimeoutStartSec=120
+ExecStart=/usr/bin/python3 -I -B /opt/datn/ai-health/datn_ai_health_mailer_v1.py --send --fresh-minutes 15

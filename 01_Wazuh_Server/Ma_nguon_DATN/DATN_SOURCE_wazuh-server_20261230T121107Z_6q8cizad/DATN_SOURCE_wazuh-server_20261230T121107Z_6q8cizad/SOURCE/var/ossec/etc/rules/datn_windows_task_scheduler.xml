@@ -1,0 +1,12 @@
+<group name="windows,task_scheduler,datn,">
+  <rule id="100603" level="7">
+    <if_sid>60009</if_sid>
+    <field name="win.system.providerName">^Microsoft-Windows-TaskScheduler$</field>
+    <field name="win.system.channel">^Microsoft-Windows-TaskScheduler/Operational$</field>
+    <field name="win.system.eventID">^140$</field>
+    <description>DATN: Windows Scheduled Task modified: $(win.eventdata.taskName) by $(win.eventdata.userName).</description>
+    <mitre>
+      <id>T1053.005</id>
+    </mitre>
+  </rule>
+</group>

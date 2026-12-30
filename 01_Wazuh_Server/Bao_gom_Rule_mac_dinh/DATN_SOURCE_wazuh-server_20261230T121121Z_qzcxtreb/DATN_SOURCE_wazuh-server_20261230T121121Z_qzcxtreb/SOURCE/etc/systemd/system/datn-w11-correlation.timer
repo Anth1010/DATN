@@ -1,0 +1,12 @@
+[Unit]
+Description=DATN Windows W11 correlation every minute
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=1min
+AccuracySec=10s
+Unit=datn-w11-correlation.service
+Persistent=true
+
+[Install]
+WantedBy=timers.target

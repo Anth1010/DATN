@@ -1,0 +1,53 @@
+﻿C:\DATN
+C:\DATN-Backup
+C:\DATN-WebLab
+C:\DATN-YARA-Lab
+C:\ProgramData\DATN-A01-Backup-20261201-101450-016745da
+C:\ProgramData\DATN-A08-Candidate-ab882dc24a7246b39bbe541c19c90621
+C:\ProgramData\DATN-ClamAV
+C:\ProgramData\DATN-CVE-Lab
+C:\ProgramData\DATN-Defender-Lab
+C:\ProgramData\DATN-FreshClam-ChangeSet-20261112054919796
+C:\ProgramData\DATN-Installers
+C:\ProgramData\DATN-P0-9-Windows-20261128T063626Z-26e55ce6
+C:\ProgramData\DATN-P0-9-Windows-Addendum-b504f5d2
+C:\ProgramData\DATN-P0-9-Windows-Approval-v1
+C:\ProgramData\DATN-P0-9-Windows-ReleaseDraft-510cf164
+C:\ProgramData\DATN-Privacy
+C:\ProgramData\DATN-W12-ACL-Backup
+C:\Users\an266\AppData\Local\DATN-F01-S08-C-3f0186a5ff1445aea6d00b9e35987baa
+C:\Users\an266\AppData\Local\DATN-F01-S10-BACKLOG-c6d7230db28841cba8abcd8646e399b8
+C:\Users\an266\AppData\Local\DATN-F01-S10-C2-57fee89892984bca92ffba3fa211a151
+C:\Users\an266\AppData\Local\DATN-F01-S10-COORD-d3da524557ed42eb9391070db88677a7
+C:\Users\an266\AppData\Local\DATN-F01-S10-COORD-REPAIR-8f534898daa44080b4a06e3881b5f6fc
+C:\Users\an266\AppData\Local\DATN-F01-S10-FAULT-e4c6118632254ff8904ca18894210016
+C:\Users\an266\AppData\Local\DATN-F01-S10-REGRESSION-606d021154bc4a58bad2df8784972484
+C:\Users\an266\AppData\Local\DATN-F01-S10-TXN-ad397a1f4cb2475e880a7e103ad02931
+C:\Users\an266\AppData\Local\DATN-F01-S10-TXN-R2-161fac65869d4ae6b600f1f2ffe42e41
+C:\Users\an266\AppData\Local\DATN-P15-W03-c1829d728bcc4a52867cf49373a6f222
+C:\Users\an266\Downloads\datn_clamav_v5_detect_error_isolated_lab.ps1
+C:\Users\an266\Downloads\datn_clamav_v5_normal_recovery_regression_lab.ps1
+C:\Users\an266\Downloads\datn_clamav_v5_promote_scheduled_task.ps1
+C:\Users\an266\Downloads\datn_clamav_v5_recovery_gate_lab_builder.ps1
+C:\Users\an266\Downloads\datn_freshclam_12h_task_install_and_system_smoke.ps1
+C:\Users\an266\Downloads\datn_freshclam_production_updater_v3_candidate.ps1
+C:\Users\an266\Downloads\datn_freshclam_recovery_task_v3_1_install.ps1
+C:\Users\an266\Downloads\datn_freshclam_recovery_task_v3_install.ps1
+C:\Users\an266\Downloads\datn_freshclam_recovery_v1_lab_candidate.ps1
+C:\Users\an266\Downloads\datn_freshclam_recovery_v2_candidate.ps1
+C:\Users\an266\Downloads\datn_freshclam_v3_prepromotion_candidate.ps1
+C:\Users\an266\Downloads\datn_freshclam_v5_compat_builder_stageonly.ps1
+C:\Users\an266\Downloads\datn_freshclam_worker_v2_candidate.ps1
+C:\Users\an266\Downloads\datn_privacy_queue_guard_candidate1.py
+C:\Users\an266\Downloads\DATN_Windows_Agent.ps1
+C:\Users\an266\Downloads\DATN_Windows_Signer.ps1
+C:\Program Files (x86)\ossec-agent\ossec.conf
+C:\Program Files (x86)\ossec-agent\active-response\bin\datn-ar-20261212-234011-640.tmp
+C:\Program Files (x86)\ossec-agent\active-response\bin\datn-w12-yara.cmd
+C:\Program Files (x86)\ossec-agent\active-response\bin\datn_privacy_backup_wakeup.cmd
+C:\Program Files\ossec-agent\ossec.conf
+C:\Program Files\Wazuh Agent\ossec.conf
+C:\ProgramData\DATN-ClamAV\release-quarantine-v1\autoscan-quarantine-v2.ps1
+C:\ProgramData\DATN-ClamAV\bin\datn_freshclam_recovery_gate_v3.ps1
+C:\ProgramData\DATN-ClamAV\bin\datn_freshclam_production_updater_v3_v5_compat.ps1
+C:\DATN-Backup\datn_privacy_backup_gate_hidden_v1.vbs

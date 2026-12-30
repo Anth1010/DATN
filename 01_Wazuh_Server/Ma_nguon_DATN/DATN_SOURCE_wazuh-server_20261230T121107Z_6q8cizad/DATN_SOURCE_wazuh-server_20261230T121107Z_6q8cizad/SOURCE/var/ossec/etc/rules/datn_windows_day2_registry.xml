@@ -1,0 +1,12 @@
+<group name="datn_windows_detection,datn_registry,">
+  <rule id="100601" level="8">
+    <if_sid>92300</if_sid>
+    <field name="win.eventdata.eventType" type="pcre2">(?i)^SetValue$</field>
+    <field name="win.eventdata.targetObject" type="pcre2">(?i)\\+Software\\+Microsoft\\+Windows\\+CurrentVersion\\+Run\\+[^\\]+$</field>
+    <description>DATN Windows: Registry Run autorun value modified</description>
+    <mitre>
+      <id>T1547.001</id>
+    </mitre>
+    <group>persistence,registry_modified,</group>
+  </rule>
+</group>

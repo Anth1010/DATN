@@ -1,0 +1,16 @@
+[Unit]
+Description=DATN Windows Agent001 SOC Mailer - verified report SMTP handoff
+After=network-online.target datn-windows-soc-reporter.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+UMask=0077
+ExecStart=/usr/bin/python3 -B /opt/datn/windows-malware/datn_windows_soc_mailer_v1.py --send-once
+TimeoutStartSec=180
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/datn-windows-malware

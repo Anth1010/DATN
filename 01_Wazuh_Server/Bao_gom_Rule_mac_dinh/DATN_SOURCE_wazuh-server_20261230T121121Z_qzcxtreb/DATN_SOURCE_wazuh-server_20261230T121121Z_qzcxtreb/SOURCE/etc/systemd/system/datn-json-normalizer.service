@@ -1,0 +1,32 @@
+[Unit]
+Description=DATN JSON Normalizer
+After=local-fs.target
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+UMask=0077
+
+WorkingDirectory=/opt/datn/json-normalizer
+
+ExecStartPre=/usr/bin/sha256sum --strict --check /opt/datn/json-normalizer/release.sha256
+ExecStart=/usr/bin/python3 -B /opt/datn/json-normalizer/datn_json_normalizer_v1.py --output /var/lib/datn-json-normalizer
+
+TimeoutStartSec=120s
+
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+PrivateDevices=yes
+
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+
+CapabilityBoundingSet=CAP_DAC_READ_SEARCH
+RestrictSUIDSGID=yes
+
+ReadWritePaths=/var/lib/datn-json-normalizer
